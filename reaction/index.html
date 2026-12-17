@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>反应速度测试</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f0f4fa 0%, #d9e2ef 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .main-container {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .test-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      color: #1e3a5f;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 16px -8px rgba(0, 20, 40, 0.2);
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+
+    .back-link:hover {
+      background: #ffffff;
+      box-shadow: 0 12px 20px -8px rgba(0, 30, 60, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .back-link span {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #1a2b4c;
+      letter-spacing: -0.5px;
+      text-shadow: 0 4px 8px rgba(0, 20, 50, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 span {
+      background: #1e3a5f;
+      color: #f0f7ff;
+      font-size: 1.4rem;
+      padding: 0.2rem 0.8rem;
+      border-radius: 60px;
+      box-shadow: inset 0 -3px 0 #0b1a2b;
+    }
+
+    .subhead {
+      color: #2e405b;
+      font-size: 1.1rem;
+      font-weight: 400;
+      margin-bottom: 1.2rem;
+      opacity: 0.8;
+    }
+
+    .reaction-card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 2.5rem;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 25px 35px -10px rgba(0, 20, 40, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      transition: box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .highscore-badge {
+      background: #eef3fc;
+      padding: 0.7rem 1.8rem;
+      border-radius: 100px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #1e3a5f;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      border: 1px solid #cbd6e6;
+      box-shadow: inset 0 2px 3px rgba(0,0,0,0.02);
+    }
+
+    .highscore-badge .score-value {
+      font-weight: 700;
+      background: #1e3a5f;
+      color: white;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      font-size: 1.1rem;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    .reaction-area {
+      width: 100%;
+      min-height: 280px;
+      background: rgba(230, 240, 255, 0.6);
+      border-radius: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      border: 2px dashed #b8cae0;
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: inset 0 0 20px rgba(0, 20, 50, 0.02);
+    }
+
+    .reaction-area.waiting {
+      background: #d9e6f7;
+      border-color: #8aa3c2;
+      cursor: default;
+    }
+
+    .reaction-area.ready {
+      background: #1e3a5f;
+      border-color: #3a5f8a;
+      box-shadow: 0 0 25px rgba(30, 58, 95, 0.4);
+      color: white;
+    }
+
+    .reaction-area.ready .state-message {
+      color: #ffffff;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .reaction-area.ready .reaction-hint {
+      color: #cbdff5;
+    }
+
+    .reaction-area.go {
+      background: #1e3a5f;
+      border-color: #4f7eb0;
+      box-shadow: 0 0 35px #1e3a5f70;
+    }
+
+    .reaction-area.go .state-message {
+      color: #ffffff;
+    }
+
+    .reaction-area.go .reaction-hint {
+      color: #d4e4ff;
+    }
+
+    .state-message {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #1a2b4c;
+      letter-spacing: -0.3px;
+      margin-bottom: 1rem;
+      transition: color 0.2s;
+    }
+
+    .reaction-hint {
+      font-size: 1.1rem;
+      color: #3e5670;
+      font-weight: 400;
+      opacity: 0.9;
+    }
+
+    .last-score {
+      font-size: 1.2rem;
+      color: #1e3a5f;
+      font-weight: 500;
+      margin-bottom: 1.8rem;
+      background: #eef3fc;
+      padding: 0.5rem 1.8rem;
+      border-radius: 40px;
+      border: 1px solid #cbd6e6;
+      display: inline-block;
+    }
+
+    .last-score span {
+      font-weight: 700;
+      margin-left: 0.5rem;
+      color: #0b1f32;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #1e3a5f;
+      border: none;
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 0.9rem 2rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+      box-shadow: 0 8px 12px -5px rgba(20, 45, 80, 0.4);
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 1px solid #2e4b71;
+    }
+
+    .btn:hover {
+      background: #12314f;
+      box-shadow: 0 12px 18px -6px rgba(10, 30, 60, 0.5);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 8px -3px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #1e3a5f;
+      border: 2px solid #1e3a5f;
+      font-weight: 600;
+      padding: 0.8rem 1.8rem;
+      border-radius: 40px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .btn-outline:hover {
+      background: #1e3a5f;
+      color: white;
+      box-shadow: 0 8px 12px -5px #0b1f32;
+    }
+
+    footer {
+      margin-top: 2rem;
+      color: #4e627c;
+      font-size: 0.9rem;
+      opacity: 0.8;
+      text-align: center;
+    }
+
+    .key-hint {
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      color: #3e5670;
+      opacity: 0.85;
+      text-align: center;
+    }
+
+    .key-hint kbd {
+      display: inline-block;
+      background: #eef3fc;
+      border: 1px solid #cbd6e6;
+      border-radius: 8px;
+      padding: 0.1rem 0.6rem;
+      font-weight: 600;
+      color: #1e3a5f;
+      font-family: inherit;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 0 #cbd6e6;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      .reaction-card {
+        padding: 1.8rem 1rem;
+      }
+      .reaction-area {
+        min-height: 220px;
+      }
+      .state-message {
+        font-size: 1.6rem;
+      }
+      .highscore-badge {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="main-container">
+  <div class="test-header">
+    <a href="../index.html" class="back-link">
+      <span>←</span> 返回主站
+    </a>
+    <h1>反应速度 <span>测试</span></h1>
+  </div>
+  <div class="subhead" style="text-align: left; margin-left: 0.2rem;">点击区域，当它变深蓝时尽可能快点击</div>
+
+  <div class="reaction-card">
+    <div class="highscore-badge">
+      <span>最高反应纪录</span>
+      <span class="score-value" id="highScoreDisplay">0</span>
+      <span style="font-size: 0.9rem; opacity: 0.8;">ms</span>
+    </div>
+
+    <div class="reaction-area" id="reactionArea">
+      <div class="state-message" id="stateMessage">点击开始</div>
+      <div class="reaction-hint" id="reactionHint">点击上方区域开始测试</div>
+    </div>
+
+    <div class="last-score" id="lastScoreDisplay">
+      本次反应: <span id="currentScore">—</span> ms
+    </div>
+
+    <div class="btn-group">
+      <button class="btn" id="startBtn">开始测试</button>
+      <button class="btn-outline" id="resetHighScoreBtn">重置最高纪录</button>
+    </div>
+
+    <div class="key-hint">
+      按 <kbd>空格</kbd> 开始测试 / 变蓝后按 <kbd>空格</kbd> 记录反应
+    </div>
+  </div>
+  <footer>
+    成绩基于 localStorage · 每次刷新自动读取
+  </footer>
+</div>
+
+<script>
+  (function() {
+    const STORAGE_KEY = 'brain_test_highscore_reaction';
+    const reactionArea = document.getElementById('reactionArea');
+    const stateMessage = document.getElementById('stateMessage');
+    const reactionHint = document.getElementById('reactionHint');
+    const highScoreDisplay = document.getElementById('highScoreDisplay');
+    const currentScoreSpan = document.getElementById('currentScore');
+    const startBtn = document.getElementById('startBtn');
+    const resetHighScoreBtn = document.getElementById('resetHighScoreBtn');
+
+    let state = 'idle';          // 'idle', 'waiting', 'ready', 'result'
+    let reactionTimer = null;
+    let startTime = 0;
+    let currentScore = null;
+    let highScore = 0;
+    let clickLocked = false;
+
+    function loadHighScore() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored === null) {
+        highScore = 0;
+      } else {
+        const num = Number(stored);
+        highScore = isNaN(num) ? 0 : num;
+      }
+      updateHighScoreDisplay();
+    }
+
+    function updateHighScoreDisplay() {
+      if (highScoreDisplay) {
+        highScoreDisplay.textContent = highScore;
+      }
+    }
+
+    function saveHighScore(newScore) {
+      if (newScore > 0 && (highScore === 0 || newScore < highScore)) {
+        highScore = newScore;
+        localStorage.setItem(STORAGE_KEY, highScore);
+        updateHighScoreDisplay();
+      }
+    }
+
+    function resetHighScore() {
+      if (confirm('确定要重置反应速度的最高纪录吗？')) {
+        localStorage.removeItem(STORAGE_KEY);
+        highScore = 0;
+        updateHighScoreDisplay();
+      }
+    }
+
+    function setStateMessage(text) {
+      if (stateMessage) stateMessage.textContent = text;
+    }
+
+    function setReactionHint(text) {
+      if (reactionHint) reactionHint.textContent = text;
+    }
+
+    function clearAllTimers() {
+      if (reactionTimer) {
+        clearTimeout(reactionTimer);
+        reactionTimer = null;
+      }
+    }
+
+    function resetToIdle(keepScore = false) {
+      clearAllTimers();
+      state = 'idle';
+      clickLocked = false;
+      reactionArea.classList.remove('waiting', 'ready', 'go');
+      reactionArea.classList.add('idle');
+      setStateMessage('点击开始');
+      setReactionHint('点击上方区域开始测试');
+      if (!keepScore) {
+        currentScoreSpan.textContent = '—';
+        currentScore = null;
+      }
+    }
+
+    function startTest() {
+      clearAllTimers();
+      clickLocked = false;
+      reactionArea.classList.remove('ready', 'go', 'waiting');
+      reactionArea.classList.add('waiting');
+      setStateMessage('等待变蓝...');
+      setReactionHint('请耐心等待，变深蓝后立即点击或按空格');
+      state = 'waiting';
+      currentScoreSpan.textContent = '—';
+      currentScore = null;
+
+      const delay = Math.floor(Math.random() * 3000) + 1500;
+      reactionTimer = setTimeout(() => {
+        if (state !== 'waiting') return;
+        state = 'ready';
+        startTime = performance.now();
+        clickLocked = false;
+        reactionArea.classList.remove('waiting');
+        reactionArea.classList.add('ready');
+        setStateMessage('立即点击！');
+        setReactionHint('点击区域或按空格记录反应时间');
+        reactionTimer = null;
+      }, delay);
+    }
+
+    // 核心：记录一次反应（点击或空格都走这里）
+    function commitReaction() {
+      // 只有在 ready 状态且未锁定时才有效
+      if (state !== 'ready' || clickLocked) return false;
+      clickLocked = true;
+      const endTime = performance.now();
+      const reactionTime = Math.round(endTime - startTime);
+      if (reactionTime > 0 && reactionTime < 5000) {
+        currentScore = reactionTime;
+        currentScoreSpan.textContent = reactionTime;
+        saveHighScore(reactionTime);
+
+        state = 'result';
+        reactionArea.classList.remove('ready');
+        reactionArea.classList.add('go');
+        setStateMessage(`${reactionTime} ms`);
+        setReactionHint('点击"开始测试"或按空格再次挑战');
+        clearAllTimers();
+        return true;
+      } else {
+        resetToIdle(false);
+        setStateMessage('无效成绩');
+        setReactionHint('请重试');
+        state = 'idle';
+        return false;
+      }
+    }
+
+    function handleReactionClick() {
+      if (state === 'waiting') {
+        clearAllTimers();
+        resetToIdle(false);
+        setStateMessage('太早了！');
+        setReactionHint('请等待变蓝后再点击，点击开始重试');
+        reactionArea.style.backgroundColor = '#f8d7da';
+        reactionArea.style.borderColor = '#dc3545';
+        setTimeout(() => {
+          reactionArea.style.backgroundColor = '';
+          reactionArea.style.borderColor = '';
+        }, 400);
+        state = 'idle';
+        clickLocked = false;
+        reactionArea.classList.remove('waiting', 'ready', 'go');
+        reactionArea.classList.add('idle');
+        setStateMessage('点击开始');
+        setReactionHint('点击上方区域开始测试');
+        return;
+      }
+
+      if (state === 'ready') {
+        commitReaction();
+        return;
+      }
+
+      if (state === 'idle' || state === 'result') {
+        startTest();
+      }
+    }
+
+    reactionArea.addEventListener('click', handleReactionClick);
+
+    startBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state === 'waiting' || state === 'ready' || state === 'go') {
+        clearAllTimers();
+        resetToIdle(false);
+      }
+      startTest();
+    });
+
+    resetHighScoreBtn.addEventListener('click', resetHighScore);
+
+    // 空格键：开始 / 记录反应
+    window.addEventListener('keydown', (e) => {
+      const isSpace = e.code === 'Space' || e.key === ' ' || e.keyCode === 32;
+      if (!isSpace) return;
+
+      // 避免与按钮/链接/输入框的默认空格行为冲突
+      const tag = e.target && e.target.tagName;
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA') {
+        return;
+      }
+
+      e.preventDefault();
+
+      // 变蓝就绪阶段：按空格记录反应时间
+      if (state === 'ready') {
+        commitReaction();
+        return;
+      }
+
+      // 等待阶段：按空格视为过早
+      if (state === 'waiting') {
+        return;
+      }
+
+      // 空闲或结果阶段：按空格开始新一轮
+      if (state === 'idle' || state === 'result') {
+        startTest();
+      }
+    });
+
+    function init() {
+      loadHighScore();
+      resetToIdle(true);
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY || e.key === null) {
+        loadHighScore();
+      }
+    });
+
+    init();
+  })();
+</script>
+</body>
+</html>
