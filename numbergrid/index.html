@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数字记忆测试</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f0f4fa 0%, #d9e2ef 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .main-container {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .test-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      color: #1e3a5f;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 16px -8px rgba(0, 20, 40, 0.2);
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+
+    .back-link:hover {
+      background: #ffffff;
+      box-shadow: 0 12px 20px -8px rgba(0, 30, 60, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .back-link span {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #1a2b4c;
+      letter-spacing: -0.5px;
+      text-shadow: 0 4px 8px rgba(0, 20, 50, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 span {
+      background: #1e3a5f;
+      color: #f0f7ff;
+      font-size: 1.4rem;
+      padding: 0.2rem 0.8rem;
+      border-radius: 60px;
+      box-shadow: inset 0 -3px 0 #0b1a2b;
+    }
+
+    .subhead {
+      color: #2e405b;
+      font-size: 1.1rem;
+      font-weight: 400;
+      margin-bottom: 1.2rem;
+      opacity: 0.8;
+    }
+
+    .game-card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 2.5rem;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 25px 35px -10px rgba(0, 20, 40, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      transition: box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .highscore-badge {
+      background: #eef3fc;
+      padding: 0.7rem 1.8rem;
+      border-radius: 100px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #1e3a5f;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      border: 1px solid #cbd6e6;
+      box-shadow: inset 0 2px 3px rgba(0,0,0,0.02);
+    }
+
+    .highscore-badge .score-value {
+      font-weight: 700;
+      background: #1e3a5f;
+      color: white;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      font-size: 1.1rem;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    .timer-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .timer-box {
+      background: #1e2b3c;
+      color: #eef6ff;
+      font-size: 2.2rem;
+      font-weight: 700;
+      padding: 0.5rem 1.8rem;
+      border-radius: 60px;
+      letter-spacing: 3px;
+      box-shadow: 0 12px 20px -8px rgba(0, 0, 0, 0.4), inset 0 -2px 0 #0a121e;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid #2d445e;
+      min-width: 160px;
+      text-align: center;
+    }
+
+    .timer-box.warning {
+      background: #5f1e1e;
+      color: #ffd9d9;
+      box-shadow: 0 0 15px #b33a3a;
+    }
+
+    .board-container {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 2rem;
+      padding: 2rem;
+      box-shadow: 0 25px 35px -10px rgba(0, 20, 40, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-bottom: 2rem;
+      position: relative;
+      width: 100%;
+    }
+
+    .board-container.waiting::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(235, 241, 250, 0.85);
+      backdrop-filter: blur(4px);
+      border-radius: 2rem;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .board-container.waiting .grid-5x5 {
+      opacity: 0.4;
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    .waiting-hint {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #1e3a5f;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 1rem 2.5rem;
+      border-radius: 60px;
+      box-shadow: 0 10px 20px -8px rgba(0, 0, 0, 0.2);
+      border: 1px solid #b0c8e0;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      display: none;
+      pointer-events: none;
+    }
+
+    .board-container.waiting .waiting-hint {
+      display: block;
+    }
+
+    /* ====== 核心修复：使用 flex 居中，并用内层 grid 保持 5x5 布局 ====== */
+    .grid-5x5 {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .grid-inner {
+      display: grid;
+      grid-template-columns: repeat(5, 90px);
+      grid-template-rows: repeat(5, 90px);
+      gap: 0.9rem;
+      justify-content: center;
+      align-content: center;
+      margin: 0 auto;
+    }
+
+    .cell {
+      width: 90px;
+      height: 90px;
+      background: #eef3fc;
+      border-radius: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #1e3a5f;
+      box-shadow: 0 6px 12px -5px rgba(0, 0, 0, 0.15), inset 0 -2px 0 #b0c2da;
+      border: 1px solid #ccd9ec;
+      transition: all 0.1s ease;
+      user-select: none;
+    }
+
+    .cell.input-cell {
+      background: #ffffff;
+      border: 2px solid #1e3a5f;
+      box-shadow: 0 6px 12px -5px rgba(0, 0, 0, 0.2), inset 0 0 0 2px #e3edfc;
+      font-size: 1.8rem;
+      color: #0a1e32;
+      text-align: center;
+      padding: 0.25rem;
+      width: 90px;
+      height: 90px;
+      outline: none;
+      font-weight: 600;
+    }
+
+    .cell.input-cell:focus {
+      border-color: #2a6bb0;
+      box-shadow: 0 0 0 4px rgba(30, 58, 95, 0.3), inset 0 0 0 2px #ffffff;
+      background: #f9fcff;
+    }
+
+    .cell.input-cell.correct {
+      background: #d4edda;
+      border-color: #1e6b3b;
+      color: #0d3b1e;
+      box-shadow: inset 0 0 0 2px #a3d8b3;
+    }
+
+    .cell.input-cell.wrong {
+      background: #f8d7da;
+      border-color: #9b2c2c;
+      color: #5f1a1a;
+      box-shadow: inset 0 0 0 2px #e9b5b9;
+    }
+
+    .btn {
+      background: #1e3a5f;
+      border: none;
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 0.9rem 2rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+      box-shadow: 0 8px 12px -5px rgba(20, 45, 80, 0.4);
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 1px solid #2e4b71;
+      min-width: 140px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #12314f;
+      box-shadow: 0 12px 18px -6px rgba(10, 30, 60, 0.5);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+      box-shadow: 0 4px 8px -3px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+      filter: grayscale(0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #1e3a5f;
+      border: 2px solid #1e3a5f;
+      font-weight: 600;
+      padding: 0.8rem 1.8rem;
+      border-radius: 40px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      position: relative;
+      z-index: 10;
+    }
+
+    .btn-outline:hover {
+      background: #1e3a5f;
+      color: white;
+      box-shadow: 0 8px 12px -5px #0b1f32;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .result-area {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(4px);
+      border-radius: 2rem;
+      padding: 1.5rem 2rem;
+      margin-top: 1.5rem;
+      border: 1px solid #ccd9ec;
+      box-shadow: 0 12px 18px -10px rgba(0, 0, 0, 0.15);
+      width: 100%;
+    }
+
+    .result-area p {
+      font-size: 1.3rem;
+      color: #1e3a5f;
+      font-weight: 500;
+    }
+
+    .result-area strong {
+      font-size: 1.8rem;
+      background: #1e3a5f;
+      color: white;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      margin-left: 0.8rem;
+    }
+
+    .key-hint {
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      color: #3e5670;
+      opacity: 0.85;
+      text-align: center;
+    }
+
+    .key-hint kbd {
+      display: inline-block;
+      background: #eef3fc;
+      border: 1px solid #cbd6e6;
+      border-radius: 8px;
+      padding: 0.1rem 0.6rem;
+      font-weight: 600;
+      color: #1e3a5f;
+      font-family: inherit;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 0 #cbd6e6;
+    }
+
+    footer {
+      margin-top: 2rem;
+      color: #4e627c;
+      font-size: 0.9rem;
+      opacity: 0.8;
+      text-align: center;
+    }
+
+    /* 移动端：调整列宽为 60px，并保持居中 */
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      .game-card {
+        padding: 1.8rem 1rem;
+      }
+      .grid-inner {
+        grid-template-columns: repeat(5, 60px);
+        grid-template-rows: repeat(5, 60px);
+        gap: 0.5rem;
+      }
+      .cell {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+      }
+      .cell.input-cell {
+        width: 60px;
+        height: 60px;
+        font-size: 1.2rem;
+      }
+      .board-container {
+        padding: 1rem;
+      }
+      .waiting-hint {
+        font-size: 1.2rem;
+        padding: 0.8rem 1.5rem;
+      }
+      .highscore-badge {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="main-container">
+  <div class="test-header">
+    <a href="../index.html" class="back-link">
+      <span>←</span> 返回主站
+    </a>
+    <h1>数字记忆 <span>测试</span></h1>
+  </div>
+  <div class="subhead" style="text-align: left; margin-left: 0.2rem;">记住数字位置 · 两分钟内完成输入</div>
+
+  <div class="game-card">
+    <div class="highscore-badge">
+      <span>最高纪录</span>
+      <span class="score-value" id="highScoreDisplay">0</span>
+      <span style="font-size: 0.9rem; opacity: 0.8;">个</span>
+    </div>
+
+    <div class="timer-area">
+      <div class="timer-box" id="timerDisplay">02:00</div>
+    </div>
+
+    <div class="board-container waiting" id="boardContainer">
+      <div class="waiting-hint">点击开始</div>
+      <div class="grid-5x5" id="gridContainer">
+        <div class="grid-inner" id="gridInner"></div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn" id="startBtn">开始</button>
+      <button class="btn" id="mainBtn" style="display: none;">记住了</button>
+      <button class="btn-outline" id="resetBtn">重新开始</button>
+    </div>
+
+    <div class="result-area" id="resultArea" style="display: none;">
+      <p>答对个数 <strong id="correctCount">0</strong> / 25</p>
+    </div>
+
+    <div class="key-hint" id="keyHint">
+      按 <kbd>空格</kbd> 开始游戏
+    </div>
+  </div>
+  <footer>
+    成绩基于 localStorage · 每次刷新自动读取
+  </footer>
+</div>
+
+<script>
+  (function() {
+    // ---------- 常量与状态 ----------
+    const TOTAL_NUMBERS = 25;
+    const INIT_TIME = 120;
+    const STORAGE_KEY = 'brain_test_highscore_numbergrid';
+
+    let numbers = [];
+    let userInputs = new Array(TOTAL_NUMBERS).fill('');
+    let timeLeft = INIT_TIME;
+    let timerInterval = null;
+    let gameState = 'idle';           // 'idle' | 'memorize' | 'input' | 'finished'
+    let correctCount = 0;
+
+    // DOM 元素
+    const gridInner = document.getElementById('gridInner');
+    const boardContainer = document.getElementById('boardContainer');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const startBtn = document.getElementById('startBtn');
+    const mainBtn = document.getElementById('mainBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const resultArea = document.getElementById('resultArea');
+    const correctCountSpan = document.getElementById('correctCount');
+    const highScoreDisplay = document.getElementById('highScoreDisplay');
+    const keyHint = document.getElementById('keyHint');
+
+    // ---------- 辅助函数 ----------
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function initNumbers() {
+      numbers = Array.from({ length: TOTAL_NUMBERS }, (_, i) => i + 1);
+      shuffleArray(numbers);
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplay() {
+      timerDisplay.textContent = formatTime(timeLeft);
+      if (timeLeft <= 10 && gameState !== 'idle' && gameState !== 'finished') {
+        timerDisplay.classList.add('warning');
+      } else {
+        timerDisplay.classList.remove('warning');
+      }
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerInterval = setInterval(() => {
+        if (gameState === 'finished' || gameState === 'idle') {
+          stopTimer();
+          return;
+        }
+        timeLeft--;
+        updateTimerDisplay();
+
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateTimerDisplay();
+          stopTimer();
+          if (gameState === 'memorize') {
+            switchToInputPhase();
+          } else if (gameState === 'input') {
+            finishGame();
+          }
+        }
+      }, 1000);
+    }
+
+    // ---------- 最高纪录处理 ----------
+    function getHighScore() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored === null) return 0;
+      const num = Number(stored);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function setHighScore(score) {
+      localStorage.setItem(STORAGE_KEY, score);
+      updateHighScoreDisplay();
+    }
+
+    function updateHighScoreDisplay() {
+      const high = getHighScore();
+      highScoreDisplay.textContent = high;
+    }
+
+    // ---------- 键盘提示更新 ----------
+    function updateKeyHint() {
+      if (!keyHint) return;
+      if (gameState === 'idle') {
+        keyHint.innerHTML = '按 <kbd>空格</kbd> 开始游戏';
+      } else if (gameState === 'memorize') {
+        keyHint.innerHTML = '按 <kbd>空格</kbd> 记住并进入输入';
+      } else if (gameState === 'input') {
+        keyHint.innerHTML = '输入数字后按 <kbd>空格</kbd> 或 <kbd>回车</kbd> 完成';
+      } else if (gameState === 'finished') {
+        keyHint.innerHTML = '点击 <kbd>重新开始</kbd> 再来一局';
+      }
+    }
+
+    // ---------- 渲染（全部渲染到 gridInner 内，保证居中）----------
+    function renderMemorizePhase() {
+      gridInner.innerHTML = '';
+      for (let i = 0; i < TOTAL_NUMBERS; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.textContent = numbers[i];
+        gridInner.appendChild(cell);
+      }
+    }
+
+    function renderInputPhase() {
+      gridInner.innerHTML = '';
+      for (let i = 0; i < TOTAL_NUMBERS; i++) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.inputMode = 'numeric';
+        input.className = 'cell input-cell';
+        input.maxLength = 2;
+        input.value = userInputs[i] || '';
+        input.dataset.index = i;
+        input.addEventListener('input', handleInputChange);
+        input.addEventListener('keypress', (e) => {
+          if (!/[0-9]/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Delete' && e.key !== 'Tab') {
+            e.preventDefault();
+          }
+        });
+        gridInner.appendChild(input);
+      }
+    }
+
+    function handleInputChange(e) {
+      const input = e.target;
+      const index = parseInt(input.dataset.index, 10);
+      let val = input.value.replace(/\D/g, '');
+      if (val.length > 2) val = val.slice(0, 2);
+      input.value = val;
+      userInputs[index] = val;
+
+      if (val !== '') {
+        const correctNum = numbers[index];
+        if (parseInt(val, 10) === correctNum) {
+          input.classList.add('correct');
+          input.classList.remove('wrong');
+        } else {
+          input.classList.remove('correct');
+          input.classList.add('wrong');
+        }
+      } else {
+        input.classList.remove('correct', 'wrong');
+      }
+    }
+
+    // ---------- 游戏流程 ----------
+    function switchToInputPhase() {
+      if (gameState !== 'memorize') return;
+      gameState = 'input';
+      timeLeft = INIT_TIME;
+      updateTimerDisplay();
+      if (!timerInterval) {
+        startTimer();
+      }
+
+      resultArea.style.display = 'none';
+      mainBtn.textContent = '完成';
+      mainBtn.style.display = 'inline-flex';
+      startBtn.style.display = 'none';
+      renderInputPhase();
+      updateKeyHint();
+    }
+
+    function finishGame() {
+      if (gameState === 'finished') return;
+      gameState = 'finished';
+      stopTimer();
+
+      correctCount = 0;
+      const inputs = document.querySelectorAll('.input-cell');
+      inputs.forEach((input, idx) => {
+        const val = input.value.trim();
+        if (val !== '') {
+          const userNum = parseInt(val, 10);
+          const correctNum = numbers[idx];
+          if (userNum === correctNum) {
+            correctCount++;
+            input.classList.add('correct');
+            input.classList.remove('wrong');
+          } else {
+            input.classList.add('wrong');
+            input.classList.remove('correct');
+          }
+        } else {
+          input.classList.add('wrong');
+          input.classList.remove('correct');
+        }
+        input.disabled = true;
+      });
+
+      const currentHigh = getHighScore();
+      if (correctCount > currentHigh) {
+        setHighScore(correctCount);
+      }
+
+      resultArea.style.display = 'block';
+      correctCountSpan.textContent = correctCount;
+      mainBtn.disabled = true;
+      startBtn.disabled = true;
+      updateKeyHint();
+    }
+
+    function resetGame() {
+      stopTimer();
+      gameState = 'idle';
+      timeLeft = INIT_TIME;
+      updateTimerDisplay();
+      timerDisplay.classList.remove('warning');
+
+      initNumbers();
+      userInputs = new Array(TOTAL_NUMBERS).fill('');
+
+      renderMemorizePhase();
+
+      startBtn.style.display = 'inline-flex';
+      startBtn.disabled = false;
+      mainBtn.style.display = 'none';
+      mainBtn.disabled = false;
+      mainBtn.textContent = '记住了';
+
+      boardContainer.classList.add('waiting');
+
+      resultArea.style.display = 'none';
+
+      updateHighScoreDisplay();
+      updateKeyHint();
+    }
+
+    function startGame() {
+      if (gameState !== 'idle') return;
+
+      if (gridInner.children.length === 0) {
+        renderMemorizePhase();
+      }
+
+      gameState = 'memorize';
+      boardContainer.classList.remove('waiting');
+      timeLeft = INIT_TIME;
+      updateTimerDisplay();
+      startTimer();
+
+      startBtn.style.display = 'none';
+      mainBtn.style.display = 'inline-flex';
+      mainBtn.textContent = '记住了';
+      mainBtn.disabled = false;
+      updateKeyHint();
+    }
+
+    function handleMainBtn() {
+      if (gameState === 'memorize') {
+        switchToInputPhase();
+      } else if (gameState === 'input') {
+        finishGame();
+      }
+    }
+
+    // ---------- 事件绑定 ----------
+    function bindEvents() {
+      document.addEventListener('click', function(e) {
+        const target = e.target.closest('button');
+        if (!target) return;
+
+        if (target.id === 'startBtn') {
+          e.preventDefault();
+          startGame();
+        } else if (target.id === 'mainBtn') {
+          e.preventDefault();
+          handleMainBtn();
+        } else if (target.id === 'resetBtn') {
+          e.preventDefault();
+          resetGame();
+        }
+      });
+
+      document.addEventListener('keydown', function(e) {
+        const isSpace = e.code === 'Space' || e.key === ' ' || e.keyCode === 32;
+        const isEnter = e.key === 'Enter' || e.keyCode === 13;
+
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          if (isEnter && gameState === 'input') {
+            e.preventDefault();
+            finishGame();
+          }
+          return;
+        }
+
+        if (tag === 'BUTTON' || tag === 'A') {
+          return;
+        }
+
+        if (isSpace) {
+          e.preventDefault();
+          if (gameState === 'idle') {
+            startGame();
+          } else if (gameState === 'memorize') {
+            switchToInputPhase();
+          } else if (gameState === 'input') {
+            finishGame();
+          }
+        }
+
+        if (isEnter && gameState === 'input') {
+          e.preventDefault();
+          finishGame();
+        }
+      });
+    }
+
+    // ---------- 初始化 ----------
+    function init() {
+      initNumbers();
+      renderMemorizePhase();
+      updateHighScoreDisplay();
+      timeLeft = INIT_TIME;
+      updateTimerDisplay();
+      boardContainer.classList.add('waiting');
+      updateKeyHint();
+      bindEvents();
+
+      window.addEventListener('storage', function(e) {
+        if (e.key === STORAGE_KEY || e.key === null) {
+          updateHighScoreDisplay();
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>
+</body>
+</html>
