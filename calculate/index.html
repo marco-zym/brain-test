@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快速计算</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f0f4fa 0%, #d9e2ef 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .main-container {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .test-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      color: #1e3a5f;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 16px -8px rgba(0, 20, 40, 0.2);
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+
+    .back-link:hover {
+      background: #ffffff;
+      box-shadow: 0 12px 20px -8px rgba(0, 30, 60, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .back-link span {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #1a2b4c;
+      letter-spacing: -0.5px;
+      text-shadow: 0 4px 8px rgba(0, 20, 50, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 span {
+      background: #1e3a5f;
+      color: #f0f7ff;
+      font-size: 1.4rem;
+      padding: 0.2rem 0.8rem;
+      border-radius: 60px;
+      box-shadow: inset 0 -3px 0 #0b1a2b;
+    }
+
+    .subhead {
+      color: #2e405b;
+      font-size: 1.1rem;
+      font-weight: 400;
+      margin-bottom: 1.2rem;
+      opacity: 0.8;
+    }
+
+    .calc-card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 2.5rem;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 25px 35px -10px rgba(0, 20, 40, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      transition: box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .highscore-badge {
+      background: #eef3fc;
+      padding: 0.7rem 1.8rem;
+      border-radius: 100px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #1e3a5f;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      border: 1px solid #cbd6e6;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .highscore-badge .score-value {
+      font-weight: 700;
+      background: #1e3a5f;
+      color: white;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      font-size: 1.1rem;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    /* 核心答题区域 */
+    .calc-area {
+      width: 100%;
+      background: rgba(230, 240, 255, 0.6);
+      border-radius: 2rem;
+      padding: 2rem 1.5rem;
+      margin-bottom: 1.5rem;
+      border: 2px solid #b8cae0;
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+      box-shadow: inset 0 0 20px rgba(0, 20, 50, 0.02);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .calc-area.waiting {
+      background: #d9e6f7;
+      border-color: #8aa3c2;
+    }
+
+    .calc-area.active {
+      background: #ffffff;
+      border-color: #1e3a5f;
+      box-shadow: 0 0 25px rgba(30, 58, 95, 0.2);
+    }
+
+    .calc-area.correct-flash {
+      background: #d4edda;
+      border-color: #28a745;
+      transition: background 0.1s;
+    }
+
+    .calc-area.wrong-flash {
+      background: #f8d7da;
+      border-color: #dc3545;
+      transition: background 0.1s;
+    }
+
+    .calc-area.finished {
+      background: #1e3a5f;
+      border-color: #4f7eb0;
+      box-shadow: 0 0 35px #1e3a5f70;
+    }
+
+    .calc-area.finished .question-display,
+    .calc-area.finished .calc-hint {
+      color: #ffffff;
+    }
+
+    .question-display {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: #1a2b4c;
+      letter-spacing: 2px;
+      margin: 0.5rem 0 1rem;
+      text-align: center;
+      min-height: 5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+
+    .calc-input-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      margin: 0.5rem 0 1.5rem;
+      width: 100%;
+      max-width: 350px;
+    }
+
+    .calc-input {
+      font-size: 1.8rem;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-radius: 24px;
+      border: 2px solid #cbd6e6;
+      background: #ffffff;
+      color: #1a2b4c;
+      text-align: center;
+      width: 150px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    .calc-input:focus {
+      border-color: #1e3a5f;
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.2);
+    }
+
+    .calc-input:disabled {
+      background: #eef3fc;
+      opacity: 0.8;
+    }
+
+    .submit-btn {
+      background: #1e3a5f;
+      border: none;
+      color: white;
+      font-weight: 600;
+      font-size: 1.2rem;
+      padding: 0.6rem 1.5rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+      box-shadow: 0 8px 12px -5px rgba(20, 45, 80, 0.4);
+      border: 1px solid #2e4b71;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      white-space: nowrap;
+    }
+
+    .submit-btn:hover {
+      background: #12314f;
+      box-shadow: 0 12px 18px -6px rgba(10, 30, 60, 0.5);
+    }
+
+    .submit-btn:active {
+      transform: scale(0.97);
+    }
+
+    .submit-btn:disabled {
+      background: #b8cae0;
+      border-color: #a0b4cc;
+      box-shadow: none;
+      transform: none;
+      cursor: default;
+      opacity: 0.7;
+    }
+
+    .calc-hint {
+      font-size: 1.1rem;
+      color: #3e5670;
+      font-weight: 400;
+      opacity: 0.9;
+      margin-top: 0.5rem;
+      text-align: center;
+      min-height: 2rem;
+      transition: color 0.2s;
+    }
+
+    .progress-info {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 1.2rem;
+      font-size: 1.1rem;
+      color: #1e3a5f;
+      background: #eef3fc;
+      padding: 0.5rem 1.8rem;
+      border-radius: 40px;
+      border: 1px solid #cbd6e6;
+      flex-wrap: wrap;
+    }
+
+    .progress-info span {
+      font-weight: 700;
+      color: #0b1f32;
+      margin-left: 0.3rem;
+    }
+
+    .last-score {
+      font-size: 1.1rem;
+      color: #1e3a5f;
+      font-weight: 500;
+      margin-bottom: 1.2rem;
+      background: #eef3fc;
+      padding: 0.5rem 1.8rem;
+      border-radius: 40px;
+      border: 1px solid #cbd6e6;
+      display: inline-block;
+    }
+
+    .last-score span {
+      font-weight: 700;
+      margin-left: 0.5rem;
+      color: #0b1f32;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #1e3a5f;
+      border: none;
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 0.9rem 2rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+      box-shadow: 0 8px 12px -5px rgba(20, 45, 80, 0.4);
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 1px solid #2e4b71;
+    }
+
+    .btn:hover {
+      background: #12314f;
+      box-shadow: 0 12px 18px -6px rgba(10, 30, 60, 0.5);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 8px -3px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #1e3a5f;
+      border: 2px solid #1e3a5f;
+      font-weight: 600;
+      padding: 0.8rem 1.8rem;
+      border-radius: 40px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .btn-outline:hover {
+      background: #1e3a5f;
+      color: white;
+      box-shadow: 0 8px 12px -5px #0b1f32;
+    }
+
+    footer {
+      margin-top: 2rem;
+      color: #4e627c;
+      font-size: 0.9rem;
+      opacity: 0.8;
+      text-align: center;
+    }
+
+    .key-hint {
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      color: #3e5670;
+      opacity: 0.85;
+      text-align: center;
+    }
+
+    .key-hint kbd {
+      display: inline-block;
+      background: #eef3fc;
+      border: 1px solid #cbd6e6;
+      border-radius: 8px;
+      padding: 0.1rem 0.6rem;
+      font-weight: 600;
+      color: #1e3a5f;
+      font-family: inherit;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 0 #cbd6e6;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      .calc-card {
+        padding: 1.8rem 1rem;
+      }
+      .question-display {
+        font-size: 2.5rem;
+        min-height: 4rem;
+      }
+      .calc-input {
+        font-size: 1.4rem;
+        width: 110px;
+      }
+      .submit-btn {
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+      }
+      .highscore-badge {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+        flex-wrap: wrap;
+      }
+      .progress-info {
+        font-size: 0.95rem;
+        padding: 0.4rem 1rem;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="main-container">
+  <div class="test-header">
+    <a href="../index.html" class="back-link">
+      <span>←</span> 返回主站
+    </a>
+    <h1>快速计算 <span>计算</span></h1>
+  </div>
+  <div class="subhead" style="text-align: left; margin-left: 0.2rem;">点击开始后，在框中输入算式答案（1~100 加减乘除，除数为整数且结果为整数），答对自动下一题，共25题</div>
+
+  <div class="calc-card">
+    <div class="highscore-badge">
+      <span>最低用时纪录</span>
+      <span class="score-value" id="highScoreDisplay">0</span>
+      <span style="font-size: 0.9rem; opacity: 0.8;">秒</span>
+    </div>
+
+    <!-- 答题主区域 -->
+    <div class="calc-area" id="calcArea">
+      <div class="question-display" id="questionDisplay">—</div>
+      <div class="calc-input-group">
+        <input type="number" id="answerInput" class="calc-input" placeholder="?" disabled autocomplete="off" inputmode="numeric">
+        <button class="submit-btn" id="submitBtn" disabled>↵ 提交</button>
+      </div>
+      <div class="calc-hint" id="calcHint">点击“开始测试”或按空格键开始</div>
+    </div>
+
+    <!-- 进度和本次用时 -->
+    <div class="progress-info">
+      <div>进度 <span id="progressDisplay">0/25</span></div>
+      <div>用时 <span id="timerDisplay">0.0</span> s</div>
+    </div>
+
+    <div class="last-score" id="lastScoreDisplay">
+      本次最终用时: <span id="currentScore">—</span> 秒
+    </div>
+
+    <div class="btn-group">
+      <button class="btn" id="startBtn">开始测试</button>
+      <button class="btn-outline" id="resetHighScoreBtn">重置最高纪录</button>
+    </div>
+
+    <div class="key-hint">
+      按 <kbd>空格</kbd> 开始 · 答题时按 <kbd>回车</kbd> 提交答案
+    </div>
+  </div>
+  <footer>
+    成绩基于 localStorage · 每次刷新自动读取
+  </footer>
+</div>
+
+<script>
+  (function() {
+    const STORAGE_KEY = 'brain_test_highscore_calculate';
+    const TOTAL_QUESTIONS = 25;
+
+    // DOM 元素
+    const calcArea = document.getElementById('calcArea');
+    const questionDisplay = document.getElementById('questionDisplay');
+    const answerInput = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const calcHint = document.getElementById('calcHint');
+    const progressDisplay = document.getElementById('progressDisplay');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const highScoreDisplay = document.getElementById('highScoreDisplay');
+    const currentScoreSpan = document.getElementById('currentScore');
+    const startBtn = document.getElementById('startBtn');
+    const resetHighScoreBtn = document.getElementById('resetHighScoreBtn');
+
+    // 状态变量
+    let state = 'idle';               // idle, active, finished
+    let currentQuestionIndex = 0;
+    let currentCorrectAnswer = 0;
+    let testStartTime = 0;            // 整轮开始时间
+    let timerInterval = null;
+    let highScore = Infinity;         // 最小用时为最佳，初始无穷大
+    let lastTestTime = null;
+    let isAcceptingInput = false;     // 防止重复提交
+
+    // ---------- 本地存储 ----------
+    function loadHighScore() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored === null) {
+        highScore = Infinity;
+      } else {
+        const num = Number(stored);
+        highScore = isNaN(num) || num <= 0 ? Infinity : num;
+      }
+      updateHighScoreDisplay();
+    }
+
+    function updateHighScoreDisplay() {
+      if (highScoreDisplay) {
+        highScoreDisplay.textContent = highScore === Infinity ? '—' : highScore.toFixed(1);
+      }
+    }
+
+    function saveHighScore(timeSeconds) {
+      if (timeSeconds > 0 && timeSeconds < highScore) {
+        highScore = timeSeconds;
+        localStorage.setItem(STORAGE_KEY, highScore.toFixed(1));
+        updateHighScoreDisplay();
+      }
+    }
+
+    function resetHighScore() {
+      if (confirm('确定要重置快速计算的最高纪录吗？')) {
+        localStorage.removeItem(STORAGE_KEY);
+        highScore = Infinity;
+        updateHighScoreDisplay();
+      }
+    }
+
+    // ---------- 工具函数 ----------
+    function formatTime(ms) {
+      return (ms / 1000).toFixed(1);
+    }
+
+    function clearTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimerDisplay() {
+      clearTimerInterval();
+      timerInterval = setInterval(() => {
+        if (state === 'active' && testStartTime > 0) {
+          const elapsed = performance.now() - testStartTime;
+          timerDisplay.textContent = formatTime(elapsed);
+        }
+      }, 100);
+    }
+
+    function stopTimerDisplay() {
+      clearTimerInterval();
+    }
+
+    // 生成 1~100 的加减乘除题目
+    // 除法要求：被除数和除数均为 1~100 的整数，且整除结果为整数（商在 1~100 之间）
+    function generateQuestion() {
+      const operators = ['+', '-', '×', '÷'];
+      const op = operators[Math.floor(Math.random() * operators.length)];
+      let a, b, answer;
+
+      if (op === '+') {
+        // 和不超过100
+        a = Math.floor(Math.random() * 50) + 1;  // 1~50
+        b = Math.floor(Math.random() * (100 - a)) + 1; // 保证 a+b <= 100
+        answer = a + b;
+      } else if (op === '-') {
+        // 结果非负，且被减数不超过100
+        a = Math.floor(Math.random() * 100) + 1; // 1~100
+        b = Math.floor(Math.random() * a) + 1;   // 1~a, 保证结果 >=0
+        answer = a - b;
+      } else if (op === '×') {
+        // 两个因数 1~10 左右，结果不超过100
+        a = Math.floor(Math.random() * 10) + 1;  // 1~10
+        b = Math.floor(Math.random() * 10) + 1;  // 1~10
+        while (a * b > 100) {
+          a = Math.floor(Math.random() * 10) + 1;
+          b = Math.floor(Math.random() * 10) + 1;
+        }
+        answer = a * b;
+      } else { // 除法 ÷
+        // 要求整除且结果整数，被除数和除数均在1~100之间，商也在1~100之间
+        // 策略：先随机生成商 1~100，再随机生成除数 1~100，计算被除数 = 商*除数，确保被除数<=100
+        let quotient = Math.floor(Math.random() * 20) + 1; // 商 1~20 (避免被除数过大)
+        let divisor = Math.floor(Math.random() * 10) + 1;  // 除数 1~10
+        let dividend = quotient * divisor;
+        // 如果被除数超过100，重新生成更小的商或除数
+        while (dividend > 100) {
+          quotient = Math.floor(Math.random() * 10) + 1;  // 1~10
+          divisor = Math.floor(Math.random() * 10) + 1;   // 1~10
+          dividend = quotient * divisor;
+        }
+        // 确保除数不为0（已保证>=1）
+        a = dividend; // 被除数
+        b = divisor;  // 除数
+        answer = quotient; // 商
+        // 可选：有时被除数可能小于除数？但整除时商为整数，被除数=商*除数>=除数*1，所以被除数>=除数，没问题。
+        // 为了题目多样性，交换一下？不需要，除法有方向性。
+        // 但是可能出现被除数==除数，商为1，可以接受。
+      }
+
+      // 根据运算符构建题目文本
+      let opSymbol = op;
+      if (op === '×') opSymbol = '×';
+      if (op === '÷') opSymbol = '÷';
+      const text = `${a} ${opSymbol} ${b} = ?`;
+      return { text, answer };
+    }
+
+    // 更新界面显示当前题目
+    function showQuestion() {
+      if (currentQuestionIndex >= TOTAL_QUESTIONS) {
+        finishTest();
+        return;
+      }
+
+      const q = generateQuestion();
+      currentCorrectAnswer = q.answer;
+      questionDisplay.textContent = q.text;
+      answerInput.value = '';
+      answerInput.disabled = false;
+      submitBtn.disabled = false;
+      answerInput.focus();
+      isAcceptingInput = true;
+
+      // 更新进度
+      progressDisplay.textContent = `${currentQuestionIndex + 1}/${TOTAL_QUESTIONS}`;
+      calcHint.textContent = '输入答案后按回车或点击提交';
+      calcArea.classList.remove('waiting', 'finished', 'correct-flash', 'wrong-flash');
+      calcArea.classList.add('active');
+    }
+
+    // 处理答案提交
+    function submitAnswer() {
+      if (state !== 'active' || !isAcceptingInput || currentQuestionIndex >= TOTAL_QUESTIONS) return;
+
+      const userAnswer = parseInt(answerInput.value.trim(), 10);
+      if (isNaN(userAnswer)) {
+        flashWrong();
+        return;
+      }
+
+      if (userAnswer === currentCorrectAnswer) {
+        // 正确
+        isAcceptingInput = false;
+        flashCorrect();
+
+        setTimeout(() => {
+          if (state !== 'active') return;
+          currentQuestionIndex++;
+          if (currentQuestionIndex >= TOTAL_QUESTIONS) {
+            finishTest();
+          } else {
+            showQuestion();
+          }
+        }, 150);
+
+        answerInput.disabled = true;
+        submitBtn.disabled = true;
+      } else {
+        // 错误
+        flashWrong();
+        answerInput.focus();
+      }
+    }
+
+    function flashCorrect() {
+      calcArea.classList.add('correct-flash');
+      setTimeout(() => {
+        calcArea.classList.remove('correct-flash');
+      }, 200);
+    }
+
+    function flashWrong() {
+      calcArea.classList.add('wrong-flash');
+      setTimeout(() => {
+        calcArea.classList.remove('wrong-flash');
+      }, 200);
+      calcHint.textContent = '答案错误，再试试';
+    }
+
+    // 结束测试
+    function finishTest() {
+      if (state !== 'active') return;
+      state = 'finished';
+      stopTimerDisplay();
+
+      const totalTimeMs = performance.now() - testStartTime;
+      const totalTimeSec = totalTimeMs / 1000;
+
+      // 保存最高纪录（用时越短越好）
+      saveHighScore(totalTimeSec);
+
+      // 显示结果
+      calcArea.classList.remove('active', 'waiting');
+      calcArea.classList.add('finished');
+      questionDisplay.textContent = '完成！';
+      calcHint.textContent = `你的用时: ${totalTimeSec.toFixed(1)} 秒`;
+
+      lastTestTime = totalTimeSec;
+      currentScoreSpan.textContent = totalTimeSec.toFixed(1);
+      timerDisplay.textContent = totalTimeSec.toFixed(1);
+
+      answerInput.disabled = true;
+      submitBtn.disabled = true;
+      isAcceptingInput = false;
+
+      progressDisplay.textContent = `${TOTAL_QUESTIONS}/${TOTAL_QUESTIONS}`;
+    }
+
+    // 重置到空闲状态
+    function resetToIdle() {
+      state = 'idle';
+      clearTimerInterval();
+      currentQuestionIndex = 0;
+      isAcceptingInput = false;
+      calcArea.classList.remove('active', 'finished', 'correct-flash', 'wrong-flash');
+      calcArea.classList.add('waiting');
+      questionDisplay.textContent = '—';
+      answerInput.value = '';
+      answerInput.disabled = true;
+      submitBtn.disabled = true;
+      calcHint.textContent = '点击“开始测试”或按空格键开始';
+      progressDisplay.textContent = `0/${TOTAL_QUESTIONS}`;
+      timerDisplay.textContent = '0.0';
+    }
+
+    // 开始测试
+    function startTest() {
+      if (state === 'active') {
+        clearTimerInterval();
+      }
+
+      state = 'active';
+      currentQuestionIndex = 0;
+      testStartTime = performance.now();
+      lastTestTime = null;
+      currentScoreSpan.textContent = '—';
+
+      calcArea.classList.remove('waiting', 'finished', 'correct-flash', 'wrong-flash');
+      calcArea.classList.add('active');
+      answerInput.disabled = false;
+      submitBtn.disabled = false;
+      isAcceptingInput = true;
+
+      startTimerDisplay();
+      showQuestion();
+      answerInput.focus();
+    }
+
+    // ---------- 事件绑定 ----------
+    submitBtn.addEventListener('click', submitAnswer);
+
+    answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+        submitAnswer();
+      }
+    });
+
+    startBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state === 'active') {
+        if (confirm('当前测试尚未完成，确定要重新开始吗？')) {
+          startTest();
+        }
+        return;
+      }
+      startTest();
+    });
+
+    resetHighScoreBtn.addEventListener('click', resetHighScore);
+
+    window.addEventListener('keydown', (e) => {
+      const isSpace = e.code === 'Space' || e.key === ' ' || e.keyCode === 32;
+      if (!isSpace) return;
+
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') {
+        return;
+      }
+
+      e.preventDefault();
+
+      if (state === 'idle' || state === 'finished') {
+        startTest();
+      }
+    });
+
+    calcArea.addEventListener('click', (e) => {
+      if (e.target.closest('input, button')) return;
+      if (state === 'idle' || state === 'finished') {
+        startTest();
+      }
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY || e.key === null) {
+        loadHighScore();
+      }
+    });
+
+    function init() {
+      loadHighScore();
+      resetToIdle();
+      calcArea.classList.add('waiting');
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>
