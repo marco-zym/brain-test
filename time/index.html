@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>时间挑战</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f0f4fa 0%, #d9e2ef 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .main-container {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .test-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      color: #1e3a5f;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 16px -8px rgba(0, 20, 40, 0.2);
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+
+    .back-link:hover {
+      background: #ffffff;
+      box-shadow: 0 12px 20px -8px rgba(0, 30, 60, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .back-link span {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #1a2b4c;
+      letter-spacing: -0.5px;
+      text-shadow: 0 4px 8px rgba(0, 20, 50, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 span {
+      background: #1e3a5f;
+      color: #f0f7ff;
+      font-size: 1.4rem;
+      padding: 0.2rem 0.8rem;
+      border-radius: 60px;
+      box-shadow: inset 0 -3px 0 #0b1a2b;
+    }
+
+    .subhead {
+      color: #2e405b;
+      font-size: 1.1rem;
+      font-weight: 400;
+      margin-bottom: 1.2rem;
+      opacity: 0.8;
+    }
+
+    .calc-card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 2.5rem;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 25px 35px -10px rgba(0, 20, 40, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      transition: box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .highscore-badge {
+      background: #eef3fc;
+      padding: 0.7rem 1.8rem;
+      border-radius: 100px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #1e3a5f;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      border: 1px solid #cbd6e6;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .highscore-badge .score-value {
+      font-weight: 700;
+      background: #1e3a5f;
+      color: white;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      font-size: 1.1rem;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    /* 核心挑战区域 */
+    .challenge-area {
+      width: 100%;
+      background: rgba(230, 240, 255, 0.6);
+      border-radius: 2rem;
+      padding: 2rem 1.5rem;
+      margin-bottom: 1.5rem;
+      border: 2px solid #b8cae0;
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+      box-shadow: inset 0 0 20px rgba(0, 20, 50, 0.02);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .challenge-area.waiting {
+      background: #d9e6f7;
+      border-color: #8aa3c2;
+    }
+
+    .challenge-area.active {
+      background: #ffffff;
+      border-color: #1e3a5f;
+      box-shadow: 0 0 25px rgba(30, 58, 95, 0.2);
+    }
+
+    .challenge-area.finished {
+      background: #1e3a5f;
+      border-color: #4f7eb0;
+      box-shadow: 0 0 35px #1e3a5f70;
+    }
+
+    .challenge-area.finished .target-display,
+    .challenge-area.finished .status-hint {
+      color: #ffffff;
+    }
+
+    .target-display {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: #1a2b4c;
+      letter-spacing: 2px;
+      margin: 0.5rem 0 0.5rem;
+      text-align: center;
+      min-height: 5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+
+    .target-display small {
+      font-size: 1.5rem;
+      font-weight: 400;
+      opacity: 0.8;
+      margin-left: 0.5rem;
+    }
+
+    .status-hint {
+      font-size: 1.1rem;
+      color: #3e5670;
+      font-weight: 400;
+      opacity: 0.9;
+      margin-top: 0.5rem;
+      text-align: center;
+      min-height: 2rem;
+      transition: color 0.2s;
+    }
+
+    .progress-info {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 1.2rem;
+      font-size: 1.1rem;
+      color: #1e3a5f;
+      background: #eef3fc;
+      padding: 0.5rem 1.8rem;
+      border-radius: 40px;
+      border: 1px solid #cbd6e6;
+      flex-wrap: wrap;
+    }
+
+    .progress-info span {
+      font-weight: 700;
+      color: #0b1f32;
+      margin-left: 0.3rem;
+    }
+
+    .last-score {
+      font-size: 1.1rem;
+      color: #1e3a5f;
+      font-weight: 500;
+      margin-bottom: 1.2rem;
+      background: #eef3fc;
+      padding: 0.5rem 1.8rem;
+      border-radius: 40px;
+      border: 1px solid #cbd6e6;
+      display: inline-block;
+    }
+
+    .last-score span {
+      font-weight: 700;
+      margin-left: 0.5rem;
+      color: #0b1f32;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #1e3a5f;
+      border: none;
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 0.9rem 2rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+      box-shadow: 0 8px 12px -5px rgba(20, 45, 80, 0.4);
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 1px solid #2e4b71;
+    }
+
+    .btn:hover {
+      background: #12314f;
+      box-shadow: 0 12px 18px -6px rgba(10, 30, 60, 0.5);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 8px -3px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #1e3a5f;
+      border: 2px solid #1e3a5f;
+      font-weight: 600;
+      padding: 0.8rem 1.8rem;
+      border-radius: 40px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .btn-outline:hover {
+      background: #1e3a5f;
+      color: white;
+      box-shadow: 0 8px 12px -5px #0b1f32;
+    }
+
+    footer {
+      margin-top: 2rem;
+      color: #4e627c;
+      font-size: 0.9rem;
+      opacity: 0.8;
+      text-align: center;
+    }
+
+    .key-hint {
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      color: #3e5670;
+      opacity: 0.85;
+      text-align: center;
+    }
+
+    .key-hint kbd {
+      display: inline-block;
+      background: #eef3fc;
+      border: 1px solid #cbd6e6;
+      border-radius: 8px;
+      padding: 0.1rem 0.6rem;
+      font-weight: 600;
+      color: #1e3a5f;
+      font-family: inherit;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 0 #cbd6e6;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      .calc-card {
+        padding: 1.8rem 1rem;
+      }
+      .target-display {
+        font-size: 2.8rem;
+        min-height: 4rem;
+      }
+      .highscore-badge {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+        flex-wrap: wrap;
+      }
+      .progress-info {
+        font-size: 0.95rem;
+        padding: 0.4rem 1rem;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="main-container">
+  <div class="test-header">
+    <a href="../index.html" class="back-link">
+      <span>←</span> 返回主站
+    </a>
+    <h1>时间挑战 <span>时间</span></h1>
+  </div>
+  <div class="subhead" style="text-align: left; margin-left: 0.2rem;">随机生成目标秒数（整数），按空格或按钮开始计时，再按一次结束。误差越小，纪录越高！</div>
+
+  <div class="calc-card">
+    <div class="highscore-badge">
+      <span>最小误差</span>
+      <span class="score-value" id="highScoreDisplay">—</span>
+      <span style="font-size: 0.9rem; opacity: 0.8;">秒</span>
+    </div>
+
+    <!-- 挑战主区域 -->
+    <div class="challenge-area waiting" id="challengeArea">
+      <div class="target-display" id="targetDisplay">—</div>
+      <div class="status-hint" id="statusHint">点击“开始挑战”或按空格键</div>
+    </div>
+
+    <!-- 进度与本次结果 -->
+    <div class="progress-info">
+      <div>目标 <span id="targetValueDisplay">—</span> 秒</div>
+      <div>本次误差 <span id="errorDisplay">—</span> 秒</div>
+    </div>
+
+    <div class="last-score" id="lastScoreDisplay">
+      本次实际用时: <span id="actualTimeDisplay">—</span> 秒
+    </div>
+
+    <div class="btn-group">
+      <button class="btn" id="startStopBtn">开始挑战</button>
+      <button class="btn-outline" id="resetHighScoreBtn">重置最高纪录</button>
+    </div>
+
+    <div class="key-hint">
+      按 <kbd>空格</kbd> 开始 / 结束 · 误差越小越好
+    </div>
+  </div>
+  <footer>
+    成绩基于 localStorage · 每次刷新自动读取
+  </footer>
+</div>
+
+<script>
+  (function() {
+    const STORAGE_KEY = 'brain_test_highscore_time';
+
+    // DOM 元素
+    const challengeArea = document.getElementById('challengeArea');
+    const targetDisplay = document.getElementById('targetDisplay');
+    const statusHint = document.getElementById('statusHint');
+    const targetValueDisplay = document.getElementById('targetValueDisplay');
+    const errorDisplay = document.getElementById('errorDisplay');
+    const actualTimeDisplay = document.getElementById('actualTimeDisplay');
+    const highScoreDisplay = document.getElementById('highScoreDisplay');
+    const startStopBtn = document.getElementById('startStopBtn');
+    const resetHighScoreBtn = document.getElementById('resetHighScoreBtn');
+
+    // 状态变量
+    let state = 'idle';                 // idle, running, finished
+    let targetSeconds = 0;
+    let startTime = 0;
+    let highScore = Infinity;
+
+    // ---------- 本地存储 ----------
+    function loadHighScore() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored === null) {
+        highScore = Infinity;
+      } else {
+        const num = Number(stored);
+        highScore = isNaN(num) || num < 0 ? Infinity : num;
+      }
+      updateHighScoreDisplay();
+    }
+
+    function updateHighScoreDisplay() {
+      if (highScoreDisplay) {
+        highScoreDisplay.textContent = highScore === Infinity ? '—' : highScore.toFixed(2);
+      }
+    }
+
+    function saveHighScore(errorSeconds) {
+      if (errorSeconds >= 0 && errorSeconds < highScore) {
+        highScore = errorSeconds;
+        localStorage.setItem(STORAGE_KEY, highScore.toFixed(2));
+        updateHighScoreDisplay();
+      }
+    }
+
+    function resetHighScore() {
+      if (confirm('确定要重置时间挑战的最高纪录吗？')) {
+        localStorage.removeItem(STORAGE_KEY);
+        highScore = Infinity;
+        updateHighScoreDisplay();
+      }
+    }
+
+    // ---------- 工具函数 ----------
+    function generateTargetSeconds() {
+      return Math.floor(Math.random() * 20) + 1; // 1~20 整数秒
+    }
+
+    function updateTargetDisplay() {
+      if (targetSeconds > 0) {
+        targetDisplay.innerHTML = `${targetSeconds}<small>秒</small>`;
+        targetValueDisplay.textContent = targetSeconds;
+      } else {
+        targetDisplay.textContent = '—';
+        targetValueDisplay.textContent = '—';
+      }
+    }
+
+    // 设置按钮为“开始”样式
+    function setStartButtonStyle() {
+      startStopBtn.textContent = '开始挑战';
+      startStopBtn.classList.remove('btn-outline');
+      startStopBtn.classList.add('btn');
+    }
+
+    // 设置按钮为“停止”样式
+    function setStopButtonStyle() {
+      startStopBtn.textContent = '停止计时';
+      startStopBtn.classList.remove('btn');
+      startStopBtn.classList.add('btn-outline');
+    }
+
+    // 重新生成目标并刷新界面（用于空闲/开始前）
+    function refreshTarget() {
+      targetSeconds = generateTargetSeconds();
+      updateTargetDisplay();
+    }
+
+    // 重置到空闲状态（不生成目标，由调用者决定）
+    function resetToIdle(regenerateTarget = true) {
+      state = 'idle';
+      challengeArea.classList.remove('active', 'finished');
+      challengeArea.classList.add('waiting');
+      statusHint.textContent = '点击“开始挑战”或按空格键';
+      errorDisplay.textContent = '—';
+      actualTimeDisplay.textContent = '—';
+      setStartButtonStyle();
+
+      if (regenerateTarget) {
+        refreshTarget();
+      }
+    }
+
+    // 开始计时（核心：开始前刷新目标）
+    function startChallenge() {
+      if (state === 'running') return;
+
+      // 无论处于 idle 还是 finished，都重新生成目标
+      refreshTarget();
+
+      state = 'running';
+      startTime = performance.now();
+
+      challengeArea.classList.remove('waiting', 'finished');
+      challengeArea.classList.add('active');
+      statusHint.textContent = '计时中… 再次点击或按空格结束';
+      setStopButtonStyle();
+
+      // 清空上一次的误差显示
+      errorDisplay.textContent = '—';
+      actualTimeDisplay.textContent = '—';
+    }
+
+    // 停止计时并计算误差
+    function stopChallenge() {
+      if (state !== 'running') return;
+
+      const endTime = performance.now();
+      const elapsedSeconds = (endTime - startTime) / 1000;
+      const errorSeconds = Math.abs(elapsedSeconds - targetSeconds);
+
+      state = 'finished';
+
+      challengeArea.classList.remove('active');
+      challengeArea.classList.add('finished');
+      statusHint.textContent = `完成！目标 ${targetSeconds} 秒，实际 ${elapsedSeconds.toFixed(2)} 秒`;
+
+      errorDisplay.textContent = errorSeconds.toFixed(2);
+      actualTimeDisplay.textContent = elapsedSeconds.toFixed(2);
+
+      saveHighScore(errorSeconds);
+      setStartButtonStyle();
+    }
+
+    // 统一处理开始/停止
+    function toggleStartStop() {
+      if (state === 'running') {
+        stopChallenge();
+      } else {
+        startChallenge();
+      }
+    }
+
+    // 初始化
+    function init() {
+      loadHighScore();
+      resetToIdle(true);
+    }
+
+    // ---------- 事件绑定 ----------
+    startStopBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleStartStop();
+    });
+
+    resetHighScoreBtn.addEventListener('click', resetHighScore);
+
+    window.addEventListener('keydown', (e) => {
+      const isSpace = e.code === 'Space' || e.key === ' ' || e.keyCode === 32;
+      if (!isSpace) return;
+
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') {
+        return;
+      }
+
+      e.preventDefault();
+      toggleStartStop();
+    });
+
+    challengeArea.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      toggleStartStop();
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY || e.key === null) {
+        loadHighScore();
+      }
+    });
+
+    init();
+  })();
+</script>
+</body>
+</html>
