@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快速点击</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f0f4fa 0%, #d9e2ef 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .main-container {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .test-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      color: #1e3a5f;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 16px -8px rgba(0, 20, 40, 0.2);
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+
+    .back-link:hover {
+      background: #ffffff;
+      box-shadow: 0 12px 20px -8px rgba(0, 30, 60, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .back-link span {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #1a2b4c;
+      letter-spacing: -0.5px;
+      text-shadow: 0 4px 8px rgba(0, 20, 50, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 span {
+      background: #1e3a5f;
+      color: #f0f7ff;
+      font-size: 1.4rem;
+      padding: 0.2rem 0.8rem;
+      border-radius: 60px;
+      box-shadow: inset 0 -3px 0 #0b1a2b;
+    }
+
+    .subhead {
+      color: #2e405b;
+      font-size: 1.1rem;
+      font-weight: 400;
+      margin-bottom: 1.2rem;
+      opacity: 0.8;
+    }
+
+    .reaction-card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 2.5rem;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 25px 35px -10px rgba(0, 20, 40, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      transition: box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .highscore-badge {
+      background: #eef3fc;
+      padding: 0.7rem 1.8rem;
+      border-radius: 100px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #1e3a5f;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      border: 1px solid #cbd6e6;
+      box-shadow: inset 0 2px 3px rgba(0,0,0,0.02);
+    }
+
+    .highscore-badge .score-value {
+      font-weight: 700;
+      background: #1e3a5f;
+      color: white;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      font-size: 1.1rem;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    .click-area {
+      width: 100%;
+      height: 300px;
+      background: rgba(230, 240, 255, 0.6);
+      border-radius: 2rem;
+      position: relative;
+      margin-bottom: 2rem;
+      border: 2px dashed #b8cae0;
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+      overflow: hidden;
+      box-shadow: inset 0 0 20px rgba(0, 20, 50, 0.02);
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .click-area.active {
+      background: #d9e6f7;
+      border-color: #8aa3c2;
+      border-style: solid;
+      cursor: pointer;
+    }
+
+    .click-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .click-overlay .state-message {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #1a2b4c;
+      letter-spacing: -0.3px;
+      margin-bottom: 1rem;
+      transition: color 0.2s;
+    }
+
+    .click-overlay .reaction-hint {
+      font-size: 1.1rem;
+      color: #3e5670;
+      font-weight: 400;
+      opacity: 0.9;
+    }
+
+    .timer-display {
+      font-size: 4rem;
+      font-weight: 800;
+      color: #1e3a5f;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 8px rgba(0, 20, 50, 0.1);
+    }
+
+    .timer-unit {
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: #3e5670;
+      opacity: 0.8;
+    }
+
+    .last-score {
+      font-size: 1.2rem;
+      color: #1e3a5f;
+      font-weight: 500;
+      margin-bottom: 1.8rem;
+      background: #eef3fc;
+      padding: 0.5rem 1.8rem;
+      border-radius: 40px;
+      border: 1px solid #cbd6e6;
+      display: inline-block;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .last-score span {
+      font-weight: 700;
+      margin-left: 0.5rem;
+      color: #0b1f32;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #1e3a5f;
+      border: none;
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 0.9rem 2rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+      box-shadow: 0 8px 12px -5px rgba(20, 45, 80, 0.4);
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 1px solid #2e4b71;
+    }
+
+    .btn:hover {
+      background: #12314f;
+      box-shadow: 0 12px 18px -6px rgba(10, 30, 60, 0.5);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 8px -3px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #1e3a5f;
+      border: 2px solid #1e3a5f;
+      font-weight: 600;
+      padding: 0.8rem 1.8rem;
+      border-radius: 40px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .btn-outline:hover {
+      background: #1e3a5f;
+      color: white;
+      box-shadow: 0 8px 12px -5px #0b1f32;
+    }
+
+    footer {
+      margin-top: 2rem;
+      color: #4e627c;
+      font-size: 0.9rem;
+      opacity: 0.8;
+      text-align: center;
+    }
+
+    .key-hint {
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      color: #3e5670;
+      opacity: 0.85;
+      text-align: center;
+    }
+
+    .key-hint kbd {
+      display: inline-block;
+      background: #eef3fc;
+      border: 1px solid #cbd6e6;
+      border-radius: 8px;
+      padding: 0.1rem 0.6rem;
+      font-weight: 600;
+      color: #1e3a5f;
+      font-family: inherit;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 0 #cbd6e6;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      .reaction-card {
+        padding: 1.8rem 1rem;
+      }
+      .click-area {
+        height: 240px;
+      }
+      .click-overlay .state-message {
+        font-size: 1.6rem;
+      }
+      .timer-display {
+        font-size: 2.8rem;
+      }
+      .highscore-badge {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="main-container">
+  <div class="test-header">
+    <a href="../index.html" class="back-link">
+      <span>←</span> 返回主站
+    </a>
+    <h1>快速点击 <span>速度</span></h1>
+  </div>
+  <div class="subhead" style="text-align: left; margin-left: 0.2rem;">点击或按空格开始计时，再次点击/空格停止，数值越小越好</div>
+
+  <div class="reaction-card">
+    <div class="highscore-badge">
+      <span>最佳最短耗时</span>
+      <span class="score-value" id="highScoreDisplay">—</span>
+      <span style="font-size: 0.9rem; opacity: 0.8;">ms</span>
+    </div>
+
+    <div class="click-area" id="clickArea">
+      <div class="click-overlay" id="clickOverlay">
+        <div class="state-message" id="stateMessage">点击开始</div>
+        <div class="reaction-hint" id="reactionHint">点击下方按钮或按空格开始计时</div>
+      </div>
+    </div>
+
+    <div class="last-score" id="lastScoreDisplay">
+      本次耗时: <span id="currentScore">—</span> ms
+    </div>
+
+    <div class="btn-group">
+      <button class="btn" id="startBtn">开始计时</button>
+      <button class="btn-outline" id="resetHighScoreBtn">重置最高纪录</button>
+    </div>
+
+    <div class="key-hint">
+      按 <kbd>空格</kbd> 开始计时 · 再次按下停止
+    </div>
+  </div>
+  <footer>
+    成绩基于 localStorage · 每次刷新自动读取 · 取最短一次为最佳
+  </footer>
+</div>
+
+<script>
+  (function() {
+    const STORAGE_KEY = 'brain_test_highscore_quickclick';
+
+    const clickArea = document.getElementById('clickArea');
+    const clickOverlay = document.getElementById('clickOverlay');
+    const stateMessage = document.getElementById('stateMessage');
+    const reactionHint = document.getElementById('reactionHint');
+    const highScoreDisplay = document.getElementById('highScoreDisplay');
+    const currentScoreSpan = document.getElementById('currentScore');
+    const startBtn = document.getElementById('startBtn');
+    const resetHighScoreBtn = document.getElementById('resetHighScoreBtn');
+
+    let state = 'idle';               // idle, timing, finished
+    let highScore = 0;
+    let startTime = 0;
+    let lastElapsed = 0;
+    let timerInterval = null;
+
+    // ---------- 本地存储 ----------
+    function loadHighScore() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored === null) {
+        highScore = 0;
+      } else {
+        const num = Number(stored);
+        highScore = isNaN(num) ? 0 : num;
+      }
+      updateHighScoreDisplay();
+    }
+
+    function updateHighScoreDisplay() {
+      if (highScoreDisplay) {
+        highScoreDisplay.textContent = highScore > 0 ? highScore : '—';
+      }
+    }
+
+    function saveHighScore(ms) {
+      if (ms > 0 && (highScore === 0 || ms < highScore)) {
+        highScore = ms;
+        localStorage.setItem(STORAGE_KEY, highScore);
+        updateHighScoreDisplay();
+      }
+    }
+
+    function resetHighScore() {
+      if (confirm('确定要重置快速点击的最高纪录吗？')) {
+        localStorage.removeItem(STORAGE_KEY);
+        highScore = 0;
+        updateHighScoreDisplay();
+      }
+    }
+
+    // ---------- 计时器管理 ----------
+    function startTimer() {
+      if (state === 'timing') return;
+      if (state === 'finished') {
+        // 如果已结束，先重置回 idle 再开始
+        resetToIdle();
+      }
+
+      // 隐藏遮罩文字，显示动态计时
+      clickOverlay.style.display = 'none';
+      clickArea.classList.add('active');
+      state = 'timing';
+      startTime = performance.now();
+      lastElapsed = 0;
+
+      // 清空当前分数显示
+      currentScoreSpan.textContent = '—';
+
+      // 启动一个渲染循环显示实时时间（可选）
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (state === 'timing') {
+          const elapsed = Math.round(performance.now() - startTime);
+          // 可以实时更新 overlay？但 overlay 已经隐藏了，我们也可以显示在 card 中？但 overlay 隐藏了，所以我们可以把计时显示在 overlay 之外？ 但当前界面没有专门显示实时数字的位置。
+          // 为了有更好的体验，我们可以动态显示在 click-area 中，但 click-area 里没有文字元素，我们可以考虑用 overlay 显示实时？但 overlay 隐藏了就不能显示了。
+          // 简单起见，我们不在 area 里显示实时数字，而是点击停止后才显示最终结果。
+          // 但为了反馈，我们可以改变 startBtn 文字为“停止计时”？ 或者不改变，保持原样也可以。
+          // 实际上用户知道在计时，因为区域变蓝了。
+          // 为了更好的体验，我们可以将 clickArea 的边框、样式变化作为反馈，或者可以显示一个简单的文字“计时中...”，
+          // 但 overlay 已经隐藏，我们可以用 ::after 伪元素？为了简单，不做了，用户点击停止后自然显示结果。
+          // 但我们可以修改一下 startBtn 文字来反映状态变化，下面会处理。
+        }
+      }, 50);
+    }
+
+    function stopTimer() {
+      if (state !== 'timing') return;
+
+      const endTime = performance.now();
+      const elapsed = Math.round(endTime - startTime);
+      if (elapsed < 0) return;
+
+      lastElapsed = elapsed;
+      currentScoreSpan.textContent = elapsed;
+
+      // 保存最高纪录（越小越好）
+      saveHighScore(elapsed);
+
+      // 更新状态和界面
+      state = 'finished';
+      clickArea.classList.remove('active');
+
+      // 显示结束信息
+      clickOverlay.style.display = 'flex';
+      stateMessage.textContent = `耗时 ${elapsed} ms`;
+      reactionHint.textContent = '点击按钮或按空格再次挑战';
+
+      // 停止计时循环
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+
+      // 更新按钮文字
+      startBtn.textContent = '再次计时';
+    }
+
+    function resetToIdle() {
+      // 清除任何正在进行的计时
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+
+      state = 'idle';
+      clickArea.classList.remove('active');
+      clickOverlay.style.display = 'flex';
+      stateMessage.textContent = '点击开始';
+      reactionHint.textContent = '点击下方按钮或按空格开始计时';
+      currentScoreSpan.textContent = '—';
+      startBtn.textContent = '开始计时';
+    }
+
+    // ---------- 事件处理 ----------
+    function handleStartStop() {
+      if (state === 'idle') {
+        startTimer();
+      } else if (state === 'timing') {
+        stopTimer();
+      } else if (state === 'finished') {
+        // 从结束状态再开始：先重置再开始
+        resetToIdle();
+        startTimer();
+      }
+    }
+
+    // 点击区域：同样触发开始/停止
+    clickArea.addEventListener('mousedown', (e) => {
+      // 防止点击 overlay 上的文字干扰，但 overlay 是 pointer-events: none，所以点击会穿透到 clickArea
+      // 但点击内部也可能点到 overlay 的子元素？overlay 的 pointer-events: none 所以不会拦截
+      e.preventDefault();
+      handleStartStop();
+    });
+
+    // 开始按钮
+    startBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      handleStartStop();
+    });
+
+    // 重置最高纪录
+    resetHighScoreBtn.addEventListener('click', resetHighScore);
+
+    // 空格键
+    window.addEventListener('keydown', (e) => {
+      const isSpace = e.code === 'Space' || e.key === ' ' || e.keyCode === 32;
+      if (!isSpace) return;
+
+      const tag = e.target && e.target.tagName;
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA') {
+        // 如果焦点在按钮上，空格会触发按钮点击，但我们不希望重复触发，所以直接返回，让按钮自己处理？但是按钮点击会触发 handleStartStop，所以我们这里放行，但要防止默认滚动。
+        // 但按钮上按空格会触发 click 事件，所以这里我们直接返回，避免重复处理。
+        // 然而如果按钮的 click 事件已经会调用 handleStartStop，这里再处理就会重复。所以我们需要返回。
+        // 但有个问题：按钮的 click 事件和 window 的 keydown 都会触发 handleStartStop，导致一次按键触发两次。所以必须在按钮按下空格时阻止 window 的处理。
+        // 但如果是按钮聚焦时按空格，按钮会触发 click 事件，然后这里又触发一次，会导致错误。
+        // 解决方案：在 window 的 keydown 中，如果目标元素是按钮，直接返回，让按钮的 click 处理。
+        // 但按钮的 click 事件会触发 handleStartStop，而 keydown 也会触发，所以必须阻止其中一个。
+        // 实际上，按钮原生的空格行为是：keydown 时触发 click 事件，所以如果我们允许按钮的 click 事件处理，就不应该在 keydown 里处理。
+        // 因此我们在这里判断如果 tag === 'BUTTON' 则直接 return。
+        // 但还需要检查是否按钮正好是 startBtn？因为可能是其他按钮，但任何按钮都会触发 click，所以统一返回即可。
+        return;
+      }
+
+      e.preventDefault();
+      handleStartStop();
+    });
+
+    // 监听 storage 变化（多标签同步）
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY || e.key === null) {
+        loadHighScore();
+      }
+    });
+
+    // 初始化
+    function init() {
+      loadHighScore();
+      resetToIdle();
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>
