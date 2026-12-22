@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       padding: 2rem 1rem;
     }
 
@@ -29,7 +29,7 @@
 
     header {
       text-align: center;
-      margin-bottom: 3rem;
+      margin-bottom: 2.5rem;
     }
 
     h1 {
@@ -61,14 +61,156 @@
       opacity: 0.8;
     }
 
-    .cards-grid {
+    /* ===== 筛选栏：液态玻璃滑动控件（数量自适应） ===== */
+    .filter-bar-wrapper {
+      position: relative;
+      margin-bottom: 2.5rem;
+      display: flex;
+      justify-content: center;
+      min-height: 3.2rem;
+    }
+
+    .filter-seg {
+      position: relative;
+      isolation: isolate;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(var(--n, 6), 1fr);
+      padding: 2px;
+      border-radius: 999px;
+      width: fit-content;
+      max-width: 100%;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(16px) saturate(185%) brightness(1.06);
+      -webkit-backdrop-filter: blur(16px) saturate(185%) brightness(1.06);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 0 22px 2px rgba(255, 255, 255, 0.10),
+        0 10px 30px rgba(10, 8, 40, 0.22),
+        0 2px 6px rgba(10, 8, 40, 0.12);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      --i: 0;
+      transition: box-shadow 0.3s ease, background 0.3s ease;
+      height: 44px;
+      align-items: center;
+    }
+
+    .filter-seg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.2px;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.65));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+
+    .filter-seg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s;
+      background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.38), transparent 60%);
+    }
+
+    .filter-seg:hover::before,
+    .filter-seg.lit::before {
+      opacity: 1;
+    }
+
+    .filter-seg.fixed {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(26px) saturate(220%) brightness(1.06);
+      -webkit-backdrop-filter: blur(26px) saturate(220%) brightness(1.06);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 0 22px 2px rgba(255, 255, 255, 0.15),
+        0 12px 40px -12px rgba(0, 25, 60, 0.32),
+        0 4px 12px rgba(0, 20, 40, 0.1);
+    }
+
+    .filter-seg .thumb {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 2px;
+      width: calc((100% - 4px) / var(--n, 6));
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateX(calc(var(--i) * 100%));
+      transition: transform 0.5s cubic-bezier(0.34, 1.45, 0.64, 1);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 4px 12px rgba(10, 8, 40, 0.25);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .filter-seg .seg-btn {
+      position: relative;
+      z-index: 1;
+      background: none;
+      border: 0;
+      color: #1e3a5f;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      cursor: pointer;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+      transition: color 0.2s ease;
+      text-align: center;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .filter-seg .seg-btn:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .filter-seg .seg-btn.active {
+      color: #0b1f32;
+    }
+
+    @media (max-width: 650px) {
+      .filter-seg { height: 40px; }
+      .filter-seg .seg-btn { font-size: 0.8rem; padding: 5px 10px; }
+    }
+
+    @media (max-width: 420px) {
+      .filter-seg { height: 36px; }
+      .filter-seg .seg-btn { font-size: 0.72rem; padding: 4px 8px; }
+    }
+
+    /* ===== 卡片网格 ===== */
+    .cards-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 2rem;
       margin-bottom: 1.5rem;
+      transition: opacity 0.2s;
     }
 
     .card {
+      width: 360px;
       background: rgba(255, 255, 255, 0.8);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -79,8 +221,14 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      transition: transform 0.25s ease, box-shadow 0.3s ease;
+      transition: transform 0.25s ease, box-shadow 0.3s ease, opacity 0.2s ease;
       border: 1px solid rgba(255, 255, 255, 0.6);
+      position: relative;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 420px) {
+      .card { width: 100%; max-width: 360px; }
     }
 
     .card:hover {
@@ -89,12 +237,41 @@
       background: rgba(255, 255, 255, 0.9);
     }
 
+    /* ===== 分类切换动画 ===== */
+    .card.enter {
+      animation: cardEnter 0.42s cubic-bezier(0.22, 0.8, 0.36, 1) both;
+      animation-delay: var(--d, 0ms);
+    }
+
+    @keyframes cardEnter {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      60% { opacity: 1; transform: translateY(-3px) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card.leave {
+      animation: cardLeave 0.22s ease-in both;
+      pointer-events: none;
+    }
+
+    @keyframes cardLeave {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-12px) scale(0.97); }
+    }
+
+    .card.hidden { display: none; }
+
     .card h2 {
       font-size: 1.8rem;
       font-weight: 600;
       color: #172b44;
       margin-bottom: 0.5rem;
       letter-spacing: -0.3px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
     }
 
     .card-version {
@@ -110,11 +287,29 @@
 
     .card p {
       color: #3a4e6b;
-      margin-bottom: 1.6rem;
+      margin-bottom: 1.2rem;
       font-size: 0.95rem;
       line-height: 1.5;
       padding: 0 0.5rem;
       flex: 1;
+    }
+
+    .category-tag {
+      display: inline-block;
+      background: #edf3fc;
+      color: #1e3a5f;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 1.2rem;
+      border-radius: 100px;
+      letter-spacing: 0.3px;
+      border: 1px solid #b7c9e0;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.8), 0 1px 2px rgba(0,0,0,0.02);
+      margin-bottom: 1.2rem;
+      margin-top: 0;
+      text-transform: uppercase;
+      align-self: center;
+      transition: all 0.15s;
     }
 
     .highscore-badge {
@@ -125,7 +320,7 @@
       font-size: 0.95rem;
       font-weight: 500;
       color: #1e3a5f;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.2rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -180,6 +375,7 @@
       justify-content: center;
       gap: 0.5rem;
       border: 1px solid #2e4b71;
+      margin-top: auto;
     }
 
     .btn:hover {
@@ -219,6 +415,67 @@
       box-shadow: 0 8px 12px -5px #0b1f32;
     }
 
+    /* ===== GitHub 点赞区块 ===== */
+    .github-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2.5rem;
+    }
+
+    .btn-github {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      background: #1e3a5f;
+      color: white;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: 40px;
+      text-decoration: none;
+      border: 1px solid #2e4b71;
+      box-shadow: 0 6px 10px -4px rgba(20, 45, 80, 0.35);
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    }
+
+    .btn-github:hover {
+      background: #12314f;
+      box-shadow: 0 10px 16px -6px rgba(10, 30, 60, 0.45);
+    }
+
+    .btn-github:active {
+      transform: scale(0.97);
+    }
+
+    .github-icon {
+      flex-shrink: 0;
+    }
+
+    .github-badge {
+      height: 20px;
+      width: auto;
+      display: block;
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+
+    .project-link {
+      color: #2e4b71;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      border-bottom: 1px dashed #8aa4c4;
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .project-link:hover {
+      color: #0b1f32;
+      border-color: #0b1f32;
+    }
+
     footer {
       margin-top: 2rem;
       color: #4e627c;
@@ -226,20 +483,48 @@
       opacity: 0.8;
       text-align: center;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card.enter, .card.leave { animation: none !important; }
+    }
   </style>
 </head>
 <body>
 <div class="main-container">
   <header>
-    <h1>脑力测试 <span>v1.0</span></h1>
+    <h1>脑力测试 <span>v2.0</span></h1>
     <div class="subhead">挑战你的认知极限 · 每个测试的最高纪录都会保存在本地</div>
   </header>
+
+  <div class="filter-bar-wrapper" id="filterBarWrapper">
+    <div class="filter-seg glass" id="filterSeg" role="tablist">
+      <span class="thumb"></span>
+      <!-- 按钮由 JS 根据 filters 数组动态生成 -->
+    </div>
+  </div>
 
   <div class="cards-grid" id="cardsGrid"></div>
 
   <div class="reset-area">
     <button class="btn-outline" id="resetAllBtn">清空所有最高纪录</button>
   </div>
+
+  <!-- GitHub 点赞区块 -->
+  <div class="github-section">
+    <a class="btn-github" href="https://github.com/marco-zym/brain-test" target="_blank" rel="noopener">
+      <svg class="github-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+      <span>Star</span>
+      <img
+        class="github-badge"
+        src="https://img.shields.io/github/stars/marco-zym/brain-test?style=flat&label=&color=1e3a5f&labelColor=1e3a5f"
+        alt="GitHub stars"
+        height="20"
+      />
+    </a>
+  </div>
+
   <footer>
     成绩基于 localStorage · 每次刷新自动读取
   </footer>
@@ -247,35 +532,45 @@
 
 <script>
   (function() {
+    const filters = ['全部', '反应', '记忆', '计算', '时间', '速度'];
+
     const testConfigs = [
-      {
-        id: 'reaction',
-        name: '反应速度',
-        version: 'v1.0',
-        description: '点击区域，当它变深蓝时尽可能快点击',
-        remark: '数值越低越好，最低为 0',
-        pageUrl: 'reaction/index.html',
-        storageKey: 'brain_test_highscore_reaction'
-      },
-      {
-        id: 'numbergrid',
-        name: '数字记忆',
-        version: 'v1.0',
-        description: '记住数字位置 · 两分钟内完成输入',
-        remark: '数值越高越好，最高为 25',
-        pageUrl: 'numbergrid/index.html',
-        storageKey: 'brain_test_highscore_numbergrid'
-      },
-      {
-        id: 'quickcalculate',
-        name: '心算',
-        version: 'v1.0',
-        description: '初始数字 + 15个滚动加减',
-        remark: '数值越低越好，最低为 0',
-        pageUrl: 'quickcalculate/index.html',
-        storageKey: 'brain_test_highscore_quickcalculate'
-      }
+      { id: 'reaction', name: '反应速度', version: 'v1.0', description: '点击区域，当它变深蓝时尽可能快点击', remark: '数值越低越好', pageUrl: 'reaction/index.html', storageKey: 'brain_test_highscore_reaction', category: '反应' },
+      { id: 'numbergrid', name: '数字记忆 25', version: 'v1.0', description: '记住数字位置 · 两分钟内完成输入', remark: '数值越高越好，最高为 25', pageUrl: 'numbergrid/index.html', storageKey: 'brain_test_highscore_numbergrid', category: '记忆' },
+      { id: 'quickcalculate', name: '心算 15', version: 'v1.0', description: '初始数字 + 15个滚动加减', remark: '数值越低越好', pageUrl: 'quickcalculate/index.html', storageKey: 'brain_test_highscore_quickcalculate', category: '计算' },
+      { id: 'calculate', name: '快速计算 25', version: 'v1.0', description: '0~100的加减乘除', remark: '数值越低越好', pageUrl: 'calculate/index.html', storageKey: 'brain_test_highscore_calculate', category: '计算' },
+      { id: 'time', name: '时间挑战', version: 'v1.0', description: '随机生成目标秒数，按空格或按钮开始计时，再按一次结束', remark: '数值越低越好', pageUrl: 'time/index.html', storageKey: 'brain_test_highscore_time', category: '时间' },
+      { id: 'aimtrainer', name: '瞄准训练', version: 'v1.0', description: '点击随机出现的圆点，尽可能快完成 20 次', remark: '数值越低越好', pageUrl: 'aimtrainer/index.html', storageKey: 'brain_test_highscore_aimtrainer', category: '反应' },
+      { id: 'quickclick', name: '快速点击', version: 'v1.0', description: '点击或按空格开始计时，再次点击/空格停止', remark: '数值越低越好', pageUrl: 'quickclick/index.html', storageKey: 'brain_test_highscore_quickclick', category: '速度' },
     ];
+
+    let currentFilter = 'all';
+    let filterAnimating = false;
+
+    const filterSeg = document.getElementById('filterSeg');
+    const filterBarWrapper = document.getElementById('filterBarWrapper');
+    let isFixed = false;
+    let placeholderHeight = 0;
+
+    function updateFilterBarPosition() {
+      if (!filterSeg || !filterBarWrapper) return;
+      const wrapperRect = filterBarWrapper.getBoundingClientRect();
+      const scrollY = window.scrollY || window.pageYOffset;
+      const wrapperTopDoc = wrapperRect.top + scrollY;
+      const threshold = wrapperTopDoc - 16;
+
+      if (scrollY > threshold && !isFixed) {
+        placeholderHeight = filterBarWrapper.offsetHeight;
+        filterBarWrapper.style.minHeight = placeholderHeight + 'px';
+        filterSeg.classList.add('fixed');
+        isFixed = true;
+      } else if (scrollY <= threshold && isFixed) {
+        filterSeg.classList.remove('fixed');
+        isFixed = false;
+      }
+    }
+
+    function handleScroll() { updateFilterBarPosition(); }
 
     function getHighScore(storageKey) {
       const stored = localStorage.getItem(storageKey);
@@ -288,78 +583,209 @@
       const grid = document.getElementById('cardsGrid');
       if (!grid) return;
       grid.innerHTML = '';
-
       testConfigs.forEach(config => {
         const highScore = getHighScore(config.storageKey);
         const card = document.createElement('div');
         card.className = 'card';
+        if (currentFilter !== 'all' && config.category !== currentFilter) card.classList.add('hidden');
         card.innerHTML = `
           <h2>${config.name} <span class="card-version">${config.version}</span></h2>
           <p>${config.description}</p>
-          <div class="highscore-badge">
-            <span>最高纪录</span>
-            <span class="score-value" id="score-${config.id}">${highScore}</span>
-          </div>
+          <div class="category-tag">${config.category}</div>
+          <div class="highscore-badge"><span>最高纪录</span><span class="score-value" id="score-${config.id}">${highScore}</span></div>
           <div class="remark">${config.remark || '—'}</div>
-          <button class="btn" data-test-id="${config.id}" data-page="${config.pageUrl}">
-            开始测试
-          </button>
+          <button class="btn" data-test-id="${config.id}" data-page="${config.pageUrl}">开始测试</button>
         `;
-
         const btn = card.querySelector('.btn');
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           const pageUrl = btn.dataset.page;
-          if (pageUrl) {
-            window.location.href = pageUrl;
+          if (pageUrl) window.location.href = pageUrl; else alert('测试页面配置错误');
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function applyFilter(animate) {
+      const cards = document.querySelectorAll('.card');
+      if (!cards.length) return;
+      if (filterAnimating) return;
+      filterAnimating = true;
+
+      if (!animate) {
+        cards.forEach((card, index) => {
+          if (index < testConfigs.length) {
+            const config = testConfigs[index];
+            if (currentFilter === 'all' || config.category === currentFilter) card.classList.remove('hidden');
+            else card.classList.add('hidden');
+          } else card.classList.remove('hidden');
+        });
+        filterAnimating = false;
+        return;
+      }
+
+      const visibleCards = Array.from(cards).filter(c => !c.classList.contains('hidden'));
+      visibleCards.forEach(card => {
+        card.classList.remove('enter');
+        card.classList.add('leave');
+      });
+
+      const leaveDuration = 220;
+
+      setTimeout(() => {
+        let enterIndex = 0;
+        cards.forEach((card, index) => {
+          card.classList.remove('leave');
+          const shouldShow = index < testConfigs.length
+            ? (currentFilter === 'all' || testConfigs[index].category === currentFilter)
+            : true;
+
+          if (shouldShow) {
+            card.classList.remove('hidden');
+            card.classList.remove('enter');
+            void card.offsetWidth;
+            card.style.setProperty('--d', (enterIndex * 45) + 'ms');
+            card.classList.add('enter');
+            enterIndex++;
           } else {
-            alert('测试页面配置错误');
+            card.classList.add('hidden');
           }
         });
 
-        grid.appendChild(card);
-      });
+        const totalEnter = enterIndex;
+        const cleanupDelay = 420 + totalEnter * 45;
+        setTimeout(() => {
+          cards.forEach(card => {
+            card.classList.remove('enter');
+            card.style.removeProperty('--d');
+          });
+          filterAnimating = false;
+        }, cleanupDelay);
+      }, leaveDuration);
     }
 
     function refreshHighScores() {
       testConfigs.forEach(config => {
         const scoreSpan = document.getElementById(`score-${config.id}`);
-        if (scoreSpan) {
-          const currentHigh = getHighScore(config.storageKey);
-          scoreSpan.textContent = currentHigh;
-        }
+        if (scoreSpan) scoreSpan.textContent = getHighScore(config.storageKey);
       });
     }
 
     function resetAllHighScores() {
-      if (!confirm('确定要清空所有测试的最高纪录吗？此操作不可撤销。')) {
-        return;
-      }
-      testConfigs.forEach(config => {
-        localStorage.removeItem(config.storageKey);
-      });
+      if (!confirm('确定要清空所有测试的最高纪录吗？此操作不可撤销。')) return;
+      testConfigs.forEach(config => localStorage.removeItem(config.storageKey));
       refreshHighScores();
     }
 
-    function init() {
-      renderCards();
-      const resetBtn = document.getElementById('resetAllBtn');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', resetAllHighScores);
-      }
-      window.addEventListener('storage', (e) => {
-        const relevantKeys = testConfigs.map(c => c.storageKey);
-        if (relevantKeys.includes(e.key) || e.key === null) {
-          refreshHighScores();
-        }
+    function buildFilterButtons() {
+      const seg = document.getElementById('filterSeg');
+      if (!seg) return;
+      const n = filters.length;
+      seg.style.setProperty('--n', n);
+
+      filters.forEach((label, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'seg-btn' + (i === 0 ? ' active' : '');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+        btn.dataset.filter = i === 0 ? 'all' : label;
+        btn.textContent = label;
+        seg.appendChild(btn);
       });
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
+    function initFilterSeg() {
+      const seg = document.getElementById('filterSeg');
+      if (!seg) return;
+      const segBtns = seg.querySelectorAll('.seg-btn');
+      const thumb = seg.querySelector('.thumb');
+      const n = segBtns.length;
+
+      seg.style.setProperty('--n', n);
+      seg.style.setProperty('--i', 0);
+      segBtns.forEach((btn, i) => {
+        btn.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+        btn.classList.toggle('active', i === 0);
+      });
+
+      segBtns.forEach((btn, i) => {
+        btn.addEventListener('click', (e) => { if (e.detail) return; setSelected(i); });
+      });
+
+      function setSelected(i) {
+        if (i === parseInt(seg.style.getPropertyValue('--i') || 0, 10)) return;
+        seg.style.setProperty('--i', i);
+        segBtns.forEach((btn, j) => {
+          btn.setAttribute('aria-selected', j === i ? 'true' : 'false');
+          btn.classList.toggle('active', j === i);
+        });
+        const filter = segBtns[i].dataset.filter;
+        if (filter) { currentFilter = filter; applyFilter(true); }
+      }
+
+      let drag = false;
+      function getGeo() { const r = seg.getBoundingClientRect(); return { r, w: (r.width - 4) / n }; }
+      function getX(e) {
+        const g = getGeo();
+        return Math.max(0, Math.min((n - 1) * g.w, e.clientX - g.r.left - 2 - g.w / 2));
+      }
+      function setThumbTransform(e) { const x = getX(e); thumb.style.transform = `translateX(${x}px) scale(1.12, 0.9)`; }
+
+      seg.addEventListener('pointerdown', (e) => {
+        drag = true;
+        seg.setPointerCapture(e.pointerId);
+        thumb.style.transition = 'transform 0.28s cubic-bezier(0.2, 0.8, 0.3, 1)';
+        setThumbTransform(e);
+        setTimeout(() => { if (drag) thumb.style.transition = 'transform 0.05s linear'; }, 290);
+      });
+      seg.addEventListener('pointermove', (e) => { if (drag) setThumbTransform(e); });
+      function finishDrag(e) {
+        if (!drag) return;
+        drag = false;
+        const g = getGeo();
+        const x = getX(e);
+        const i = Math.round(x / g.w);
+        thumb.style.transition = '';
+        thumb.style.transform = '';
+        setSelected(i);
+      }
+      seg.addEventListener('pointerup', finishDrag);
+      seg.addEventListener('pointercancel', finishDrag);
+
+      document.addEventListener('pointermove', (e) => {
+        const g = e.target.closest && e.target.closest('.filter-seg');
+        if (!g) return;
+        const r = g.getBoundingClientRect();
+        g.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
     }
+
+    function init() {
+      buildFilterButtons();
+      renderCards();
+      initFilterSeg();
+      const resetBtn = document.getElementById('resetAllBtn');
+      if (resetBtn) resetBtn.addEventListener('click', resetAllHighScores);
+      window.addEventListener('storage', (e) => {
+        const relevantKeys = testConfigs.map(c => c.storageKey);
+        if (relevantKeys.includes(e.key) || e.key === null) refreshHighScores();
+      });
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => { handleScroll(); ticking = false; });
+          ticking = true;
+        }
+      }, { passive: true });
+      window.addEventListener('resize', () => updateFilterBarPosition());
+      refreshHighScores();
+      setTimeout(updateFilterBarPosition, 50);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
   })();
 </script>
 </body>
